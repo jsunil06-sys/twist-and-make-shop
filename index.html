@@ -198,7 +198,8 @@
     </div>
     <div id="basket-items"></div>
     <div class="total"><strong>Subtotal</strong><strong id="subtotal"></strong></div>
-    <p class="muted">Local preview. Delivery and online payment will be available once the shop is set up for orders.</p>
+    <a class="button" id="whatsapp-order" target="_blank" rel="noopener noreferrer" hidden>Order via WhatsApp · 07349236613</a>
+    <p class="muted">Send your basket by WhatsApp to place an order. Delivery and payment details can be confirmed there.</p>
   </dialog>
 
   <script>
@@ -295,9 +296,11 @@
 
       if (basket.size === 0) items.textContent = "Your basket is empty.";
 
+      const orderLines = [];
       for (const [product, quantity] of basket) {
         count += quantity;
         subtotal += product.pence * quantity;
+        orderLines.push(`- ${product.name} x${quantity} (${formatPrice(product.pence * quantity)})`);
         const row = document.createElement("div");
         row.className = "basket-row";
         row.innerHTML = `
@@ -323,6 +326,14 @@
 
       openBasket.textContent = `Basket (${count})`;
       document.querySelector("#subtotal").textContent = formatPrice(subtotal);
+      const whatsappOrder = document.querySelector("#whatsapp-order");
+      whatsappOrder.hidden = basket.size === 0;
+      if (basket.size > 0) {
+        const message = `Hi, I'd like to place an order:\n${orderLines.join("\n")}\nSubtotal: ${formatPrice(subtotal)}`;
+        whatsappOrder.href = `https://wa.me/917349236613?text=${encodeURIComponent(message)}`;
+      } else {
+        whatsappOrder.removeAttribute("href");
+      }
 
       if (focusedAction) {
         const replacement = [...items.querySelectorAll("button")]
